@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job Bank Data Extraction System</title>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=SF+Mono:wght@400;500&display=swap');
+
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8fafc;
+            --bg-tertiary: #f1f5f9;
+            --border-color: #e2e8f0;
+            --border-dark: #cbd5e1;
+            --accent: #2563eb;
+            --accent-light: #3b82f6;
+            --accent-bg: #eff6ff;
+            --success: #059669;
+            --success-bg: #ecfdf5;
+            --warning: #d97706;
+            --warning-bg: #fffbeb;
+            --danger: #dc2626;
+            --danger-bg: #fef2f2;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #94a3b8;
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+            --shadow: 0 1px 3px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.06);
+            --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.5;
+            font-size: 14px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 24px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--accent);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 16px;
+        }
+
+        .logo-text h1 {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .logo-text span {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            background: var(--success-bg);
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--success);
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--success);
+        }
+
+        /* Main Layout */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 24px;
+        }
+
+        /* Panel Styles */
+        .panel {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .panel-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .panel-title {
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-secondary);
+        }
+
+        .panel-body {
+            padding: 20px;
+        }
+
+        /* Search Panel - Primary Action Area */
+        .panel-search {
+            background: var(--bg-primary);
+            border: 2px solid var(--accent);
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(37, 99, 235, 0.15);
+            position: relative;
+        }
+
+        .panel-search::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent), var(--accent-light));
+            border-radius: 14px 14px 0 0;
+        }
+
+        .panel-search .panel-header {
+            background: linear-gradient(180deg, var(--accent-bg) 0%, var(--bg-primary) 100%);
+            border-bottom: 1px solid var(--accent-bg);
+            padding: 20px 24px;
+        }
+
+        .panel-search .panel-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .panel-search .panel-title::before {
+            content: '';
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: var(--accent);
+            border-radius: 50%;
+            animation: blink 1.5s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        .panel-search .panel-body {
+            padding: 24px;
+        }
+
+        .panel-search .filter-group label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .panel-search .filter-group input,
+        .panel-search .filter-group select {
+            padding: 12px 14px;
+            border: 2px solid var(--border-color);
+            font-size: 14px;
+        }
+
+        .panel-search .filter-group input:focus,
+        .panel-search .filter-group select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px var(--accent-bg);
+        }
+
+        .panel-search .btn-primary {
+            padding: 14px 20px;
+            font-size: 15px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+        }
+
+        .panel-search .btn-primary:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);
+        }
+
+        /* Filter Form */
+        .filter-group {
+            margin-bottom: 16px;
+        }
+
+        .filter-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+
+        .filter-group input,
+        .filter-group select {
+            width: 100%;
+            padding: 10px 12px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 14px;
+            font-family: inherit;
+            transition: all 0.15s ease;
+        }
+
+        .filter-group input:focus,
+        .filter-group select:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-bg);
+        }
+
+        .filter-group input::placeholder {
+            color: var(--text-muted);
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            width: 100%;
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--accent-light);
+        }
+
+        .btn-secondary {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-tertiary);
+            border-color: var(--border-dark);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            opacity: 0.9;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        /* Right Panel */
+        .right-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* Log Console */
+        .log-console {
+            height: 160px;
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+            overflow: hidden;
+            font-family: 'SF Mono', 'Monaco', 'Consolas', monospace;
+            font-size: 12px;
+        }
+
+        .log-header {
+            padding: 10px 14px;
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .log-header span {
+            color: var(--text-muted);
+            font-size: 11px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .log-body {
+            padding: 12px 14px;
+            height: calc(100% - 38px);
+            overflow-y: auto;
+            color: var(--text-secondary);
+        }
+
+        .log-body::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .log-body::-webkit-scrollbar-thumb {
+            background: var(--border-dark);
+            border-radius: 2px;
+        }
+
+        .log-line {
+            margin-bottom: 4px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .log-time {
+            color: var(--text-muted);
+            flex-shrink: 0;
+        }
+
+        .log-msg { color: var(--text-secondary); }
+        .log-msg.info { color: var(--accent); }
+        .log-msg.success { color: var(--success); }
+        .log-msg.warn { color: var(--warning); }
+        .log-msg.error { color: var(--danger); }
+
+        /* Stats Bar */
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px;
+        }
+
+        .stat-card {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 16px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 4px;
+            font-weight: 500;
+        }
+
+        /* Data Table */
+        .table-wrapper {
+            flex: 1;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .table-actions {
+            display: flex;
+            gap: 8px;
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--border-color);
+            background: var(--bg-secondary);
+        }
+
+        .table-container {
+            flex: 1;
+            overflow: auto;
+        }
+
+        .table-container::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        .table-container::-webkit-scrollbar-thumb {
+            background: var(--border-dark);
+            border-radius: 3px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        th {
+            background: var(--bg-secondary);
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            padding: 12px;
+            text-align: left;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid var(--border-color);
+            max-width: 160px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            color: var(--text-secondary);
+        }
+
+        td:hover {
+            white-space: normal;
+            word-wrap: break-word;
+        }
+
+        tr:hover td {
+            background: var(--bg-secondary);
+        }
+
+        tr.selected td {
+            background: var(--accent-bg);
+        }
+
+        .checkbox-cell {
+            width: 40px;
+            text-align: center;
+        }
+
+        input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            accent-color: var(--accent);
+            cursor: pointer;
+        }
+
+        /* Progress */
+        .progress-container {
+            margin-top: 16px;
+            display: none;
+        }
+
+        .progress-container.active {
+            display: block;
+        }
+
+        .progress-bar {
+            height: 4px;
+            background: var(--bg-tertiary);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--accent);
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+
+        .progress-text {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 8px;
+            text-align: center;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0.5);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active { display: flex; }
+
+        .modal-content {
+            background: var(--bg-primary);
+            border-radius: 16px;
+            max-width: 900px;
+            width: 95%;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-md);
+        }
+
+        .modal-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 20px;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 4px;
+            line-height: 1;
+        }
+
+        .modal-close:hover { color: var(--danger); }
+
+        .modal-body { padding: 24px; }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .detail-item {
+            padding: 12px 14px;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+        }
+
+        .detail-item.full-width { grid-column: 1 / -1; }
+
+        .detail-label {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .detail-value {
+            color: var(--text-primary);
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 48px 20px;
+            color: var(--text-muted);
+        }
+
+        @media (max-width: 1200px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <div class="logo-icon">JB</div>
+                <div class="logo-text">
+                    <h1>Job Bank Extractor</h1>
+                    <span>Data Extraction System</span>
+                </div>
+            </div>
+            <div class="status-indicator">
+                <div class="status-dot"></div>
+                <span>System Online</span>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <div class="main-grid">
+            <!-- Left Panel - Filters -->
+            <div class="panel panel-search">
+                <div class="panel-header">
+                    <div class="panel-title">Search Parameters</div>
+                </div>
+                <div class="panel-body">
+                    <div class="filter-group">
+                        <label>Keywords</label>
+                        <input type="text" id="keywords" placeholder="e.g. Developer, Marketing">
+                    </div>
+                    <div class="filter-group">
+                        <label>Location</label>
+                        <input type="text" id="location" placeholder="e.g. Calgary, Toronto">
+                    </div>
+                    <div class="filter-group">
+                        <label>Province</label>
+                        <select id="province">
+                            <option value="">All Provinces</option>
+                            <option value="AB">Alberta</option>
+                            <option value="BC">British Columbia</option>
+                            <option value="MB">Manitoba</option>
+                            <option value="NB">New Brunswick</option>
+                            <option value="NL">Newfoundland and Labrador</option>
+                            <option value="NS">Nova Scotia</option>
+                            <option value="NT">Northwest Territories</option>
+                            <option value="NU">Nunavut</option>
+                            <option value="ON">Ontario</option>
+                            <option value="PE">Prince Edward Island</option>
+                            <option value="QC">Quebec</option>
+                            <option value="SK">Saskatchewan</option>
+                            <option value="YT">Yukon</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Advertised Until</label>
+                        <input type="date" id="advertisedUntil" placeholder="Select date">
+                    </div>
+                    <div class="filter-group">
+                        <label>Max Results</label>
+                        <select id="maxJobs">
+                            <option value="10">10 Jobs</option>
+                            <option value="25" selected>25 Jobs</option>
+                            <option value="50">50 Jobs</option>
+                            <option value="100">100 Jobs</option>
+                        </select>
+                    </div>
+
+                    <button class="btn btn-primary" id="fetchBtn" onclick="fetchJobs()">
+                        Execute Search
+                    </button>
+
+                    <div class="btn-group">
+                        <button class="btn btn-secondary" style="flex:1" onclick="clearFilters()">Reset Filters</button>
+                    </div>
+
+                    <div class="progress-container" id="progressContainer">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progressFill"></div>
+                        </div>
+                        <div class="progress-text" id="progressText">Initializing...</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Panel -->
+            <div class="right-panel">
+                <!-- Log Console -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-title">System Log</div>
+                        <button class="btn btn-secondary btn-sm" onclick="clearLog()">Clear</button>
+                    </div>
+                    <div class="log-console">
+                        <div class="log-header">
+                            <span>Console Output</span>
+                        </div>
+                        <div class="log-body" id="logBody">
+                            <div class="log-line">
+                                <span class="log-time">[--:--:--]</span>
+                                <span class="log-msg">System initialized. Ready for extraction.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stats -->
+                <div class="stats-bar">
+                    <div class="stat-card">
+                        <div class="stat-value" id="statTotal">0</div>
+                        <div class="stat-label">Total Found</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="statSelected">0</div>
+                        <div class="stat-label">Selected</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="statProcessed">0</div>
+                        <div class="stat-label">Processed</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="statSkipped">0</div>
+                        <div class="stat-label">Filtered</div>
+                    </div>
+                    <div class="stat-card" id="remainingCard">
+                        <div class="stat-value" id="statRemaining" style="color: #dc2626;">0</div>
+                        <div class="stat-label">Remaining</div>
+                    </div>
+                </div>
+
+                <!-- Load More Button -->
+                <div id="loadMoreContainer" style="display: none; text-align: center; margin-bottom: 12px;">
+                    <button class="btn btn-primary" id="loadMoreBtn" onclick="loadMore()" style="width: auto; padding: 10px 24px;">
+                        Load More Jobs
+                    </button>
+                </div>
+
+                <!-- Data Table -->
+                <div class="panel table-wrapper" style="flex:1; min-height: 400px;">
+                    <div class="table-actions">
+                        <button class="btn btn-success btn-sm" onclick="exportToExcel()">Export Excel</button>
+                        <button class="btn btn-secondary btn-sm" onclick="selectAll()">Select All</button>
+                        <button class="btn btn-secondary btn-sm" onclick="deselectAll()">Deselect All</button>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th class="checkbox-cell"><input type="checkbox" id="selectAllCheckbox" onchange="toggleSelectAll()"></th>
+                                    <th>Organization</th>
+                                    <th>Position</th>
+                                    <th>City</th>
+                                    <th>Province</th>
+                                    <th>Salary</th>
+                                    <th>Hours</th>
+                                    <th>Type</th>
+                                    <th>Expires</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="jobsTableBody">
+                                <tr>
+                                    <td colspan="10" class="empty-state">
+                                        <div>No data. Execute a search to begin extraction.</div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detail Modal -->
+    <div class="modal" id="detailModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Job Details</h2>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="modalBody"></div>
+        </div>
+    </div>
+
+    <script>
+        let jobs = [];
+        let stats = { total: 0, selected: 0, processed: 0, skipped: 0, remaining: 0, totalAvailable: 0 };
+        let currentPage = 1;
+        let currentFilters = {};
+        let isLoading = false;
+        const API_BASE = 'http://localhost:3000';
+
+        function getTime() {
+            return new Date().toLocaleTimeString('en-US', { hour12: false });
+        }
+
+        function log(msg, type = '') {
+            const logBody = document.getElementById('logBody');
+            const line = document.createElement('div');
+            line.className = 'log-line';
+            line.innerHTML = `<span class="log-time">[${getTime()}]</span><span class="log-msg ${type}">${msg}</span>`;
+            logBody.appendChild(line);
+            logBody.scrollTop = logBody.scrollHeight;
+        }
+
+        function clearLog() {
+            document.getElementById('logBody').innerHTML = '';
+            log('Log cleared.', 'info');
+        }
+
+        function updateStats() {
+            document.getElementById('statTotal').textContent = stats.total;
+            document.getElementById('statSelected').textContent = stats.selected;
+            document.getElementById('statProcessed').textContent = stats.processed;
+            document.getElementById('statSkipped').textContent = stats.skipped;
+
+            // Calculate and display remaining
+            const remaining = stats.totalAvailable - stats.total;
+            const displayRemaining = remaining > 100 ? '100+' : (remaining > 0 ? remaining : 0);
+            document.getElementById('statRemaining').textContent = displayRemaining;
+
+            // Show/hide load more button
+            const loadMoreContainer = document.getElementById('loadMoreContainer');
+            if (remaining > 0 && jobs.length > 0) {
+                loadMoreContainer.style.display = 'block';
+            } else {
+                loadMoreContainer.style.display = 'none';
+            }
+        }
+
+        async function fetchJobs() {
+            const fetchBtn = document.getElementById('fetchBtn');
+            const progressContainer = document.getElementById('progressContainer');
+            const progressFill = document.getElementById('progressFill');
+            const progressText = document.getElementById('progressText');
+
+            currentFilters = {
+                keywords: document.getElementById('keywords').value,
+                location: document.getElementById('location').value,
+                province: document.getElementById('province').value,
+                advertisedUntil: document.getElementById('advertisedUntil').value
+            };
+            const maxJobs = parseInt(document.getElementById('maxJobs').value);
+
+            // Reset state for new search
+            jobs = [];
+            currentPage = 1;
+            stats = { total: 0, selected: 0, processed: 0, skipped: 0, remaining: 0, totalAvailable: 0 };
+            updateStats();
+
+            fetchBtn.disabled = true;
+            fetchBtn.textContent = 'Processing...';
+            isLoading = true;
+            progressContainer.classList.add('active');
+            progressFill.style.width = '5%';
+            progressFill.style.background = 'var(--accent)';
+
+            log('Initiating search query...', 'info');
+            log(`Parameters: keywords="${currentFilters.keywords || '*'}", location="${currentFilters.location || '*'}", province="${currentFilters.province || 'ALL'}"`, '');
+
+            try {
+                progressText.textContent = 'Connecting to Job Bank...';
+                progressFill.style.width = '10%';
+
+                const response = await fetch(`${API_BASE}/api/fetch-and-export`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ filters: currentFilters, maxJobs, page: 1 })
+                });
+
+                progressFill.style.width = '80%';
+                progressText.textContent = 'Processing response...';
+
+                const data = await response.json();
+
+                if (data.success) {
+                    jobs = data.jobs.map((job, index) => ({ ...job, selected: true, index }));
+
+                    stats.total = jobs.length;
+                    stats.selected = jobs.length;
+                    stats.processed = data.processed || jobs.length;
+                    stats.skipped = data.skipped || 0;
+                    stats.totalAvailable = data.totalAvailable || jobs.length;
+                    currentPage = data.currentPage || 1;
+                    updateStats();
+
+                    progressFill.style.width = '100%';
+                    progressText.textContent = 'Extraction complete';
+
+                    log(`Search completed successfully.`, 'success');
+                    log(`Extracted ${jobs.length} job records. Total available: ${stats.totalAvailable}`, 'success');
+                    if (stats.skipped > 0) {
+                        log(`${stats.skipped} records filtered by date criteria.`, 'warn');
+                    }
+
+                    renderTable();
+
+                    setTimeout(() => {
+                        progressContainer.classList.remove('active');
+                    }, 2000);
+                } else {
+                    throw new Error(data.error || 'Extraction failed');
+                }
+            } catch (error) {
+                log(`ERROR: ${error.message}`, 'error');
+                progressText.textContent = 'Error occurred';
+                progressFill.style.background = 'var(--danger)';
+            } finally {
+                fetchBtn.disabled = false;
+                fetchBtn.textContent = 'Execute Search';
+                isLoading = false;
+            }
+        }
+
+        async function loadMore() {
+            if (isLoading) return;
+
+            const loadMoreBtn = document.getElementById('loadMoreBtn');
+            const progressContainer = document.getElementById('progressContainer');
+            const progressFill = document.getElementById('progressFill');
+            const progressText = document.getElementById('progressText');
+            const maxJobs = parseInt(document.getElementById('maxJobs').value);
+
+            // Get IDs of already loaded jobs to exclude
+            const excludeJobIds = jobs.map(j => j.jobId);
+
+            loadMoreBtn.disabled = true;
+            loadMoreBtn.textContent = 'Loading...';
+            isLoading = true;
+            progressContainer.classList.add('active');
+            progressFill.style.width = '5%';
+            progressFill.style.background = 'var(--accent)';
+
+            currentPage++;
+            log(`Loading more jobs (page ${currentPage})...`, 'info');
+
+            try {
+                progressText.textContent = 'Fetching additional jobs...';
+                progressFill.style.width = '30%';
+
+                const response = await fetch(`${API_BASE}/api/fetch-and-export`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        filters: currentFilters,
+                        maxJobs,
+                        page: currentPage,
+                        excludeJobIds
+                    })
+                });
+
+                progressFill.style.width = '80%';
+                progressText.textContent = 'Processing response...';
+
+                const data = await response.json();
+
+                if (data.success && data.jobs.length > 0) {
+                    const startIndex = jobs.length;
+                    const newJobs = data.jobs.map((job, i) => ({ ...job, selected: true, index: startIndex + i }));
+                    jobs = [...jobs, ...newJobs];
+
+                    stats.total = jobs.length;
+                    stats.selected = jobs.filter(j => j.selected).length;
+                    stats.processed += data.processed || newJobs.length;
+                    stats.skipped += data.skipped || 0;
+                    updateStats();
+
+                    progressFill.style.width = '100%';
+                    progressText.textContent = 'Additional jobs loaded';
+
+                    log(`Loaded ${newJobs.length} more jobs. Total: ${jobs.length}`, 'success');
+                    renderTable();
+                } else if (data.jobs.length === 0) {
+                    log('No more jobs available.', 'warn');
+                    stats.totalAvailable = stats.total; // Update to match current
+                    updateStats();
+                } else {
+                    throw new Error(data.error || 'Failed to load more');
+                }
+
+                setTimeout(() => {
+                    progressContainer.classList.remove('active');
+                }, 1500);
+
+            } catch (error) {
+                log(`ERROR: ${error.message}`, 'error');
+                progressText.textContent = 'Error occurred';
+                progressFill.style.background = 'var(--danger)';
+                currentPage--; // Revert page on error
+            } finally {
+                loadMoreBtn.disabled = false;
+                loadMoreBtn.textContent = 'Load More Jobs';
+                isLoading = false;
+            }
+        }
+
+        function clearFilters() {
+            document.getElementById('keywords').value = '';
+            document.getElementById('location').value = '';
+            document.getElementById('province').value = '';
+            document.getElementById('advertisedUntil').value = '';
+            jobs = [];
+            currentPage = 1;
+            stats = { total: 0, selected: 0, processed: 0, skipped: 0, remaining: 0, totalAvailable: 0 };
+            updateStats();
+            renderTable();
+            log('Filters reset.', 'info');
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        function truncate(str, len = 25) {
+            if (!str) return '-';
+            return str.length > len ? str.substring(0, len) + '...' : str;
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('jobsTableBody');
+
+            if (jobs.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="10" class="empty-state"><div>No data available.</div></td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = jobs.map((job, index) => `
+                <tr class="${job.selected ? 'selected' : ''}">
+                    <td class="checkbox-cell">
+                        <input type="checkbox" ${job.selected ? 'checked' : ''} onchange="toggleSelect(${index})">
+                    </td>
+                    <td title="${escapeHtml(job.orgName)}">${escapeHtml(truncate(job.orgName))}</td>
+                    <td title="${escapeHtml(job.position)}">${escapeHtml(truncate(job.position, 30))}</td>
+                    <td>${escapeHtml(job.jobCity) || '-'}</td>
+                    <td>${escapeHtml(job.jobProvince) || '-'}</td>
+                    <td>${job.salaryAmount ? '$' + job.salaryAmount : '-'}</td>
+                    <td>${job.hoursPerWeek || '-'}</td>
+                    <td title="${escapeHtml(job.employmentType)}">${escapeHtml(truncate(job.employmentType, 15))}</td>
+                    <td>${escapeHtml(job.expiryDate) || '-'}</td>
+                    <td><button class="btn btn-secondary btn-sm" onclick="viewDetails(${index})">View</button></td>
+                </tr>
+            `).join('');
+        }
+
+        function toggleSelect(index) {
+            jobs[index].selected = !jobs[index].selected;
+            stats.selected = jobs.filter(j => j.selected).length;
+            updateStats();
+            renderTable();
+        }
+
+        function toggleSelectAll() {
+            const checked = document.getElementById('selectAllCheckbox').checked;
+            jobs.forEach(job => job.selected = checked);
+            stats.selected = checked ? jobs.length : 0;
+            updateStats();
+            renderTable();
+        }
+
+        function selectAll() {
+            jobs.forEach(job => job.selected = true);
+            document.getElementById('selectAllCheckbox').checked = true;
+            stats.selected = jobs.length;
+            updateStats();
+            renderTable();
+            log('All records selected.', 'info');
+        }
+
+        function deselectAll() {
+            jobs.forEach(job => job.selected = false);
+            document.getElementById('selectAllCheckbox').checked = false;
+            stats.selected = 0;
+            updateStats();
+            renderTable();
+            log('All records deselected.', 'info');
+        }
+
+        function viewDetails(index) {
+            const job = jobs[index];
+            document.getElementById('modalTitle').textContent = job.position || 'Job Details';
+
+            const fields = [
+                { label: 'Organization', value: job.orgName },
+                { label: 'Location', value: `${job.jobCity || ''}, ${job.jobProvince || ''} ${job.postalCode || ''}`.trim() },
+                { label: 'Salary', value: job.salaryAmount ? `$${job.salaryAmount} ${job.salaryFreq}` : null },
+                { label: 'Hours/Week', value: job.hoursPerWeek },
+                { label: 'Employment Type', value: job.employmentType },
+                { label: 'NOC Title', value: job.nocTitle },
+                { label: 'NOC Code', value: job.nocCode },
+                { label: 'Vacancies', value: job.vacancies },
+                { label: 'Expiry Date', value: job.expiryDate },
+                { label: 'Languages', value: job.languages, fullWidth: true },
+                { label: 'Education', value: job.education, fullWidth: true },
+                { label: 'Experience', value: job.experience, fullWidth: true },
+                { label: 'Work Setting', value: job.workSetting, fullWidth: true },
+                { label: 'Tasks', value: job.tasks, fullWidth: true },
+                { label: 'Responsibilities', value: job.responsibilities, fullWidth: true },
+                { label: 'Certificates', value: job.certificates, fullWidth: true },
+                { label: 'Personal Suitability', value: job.personalSuitability, fullWidth: true },
+                { label: 'Computer Skills', value: job.computerSkills, fullWidth: true },
+                { label: 'Health Benefits', value: job.healthBenefits, fullWidth: true },
+                { label: 'Financial Benefits', value: job.financialBenefits, fullWidth: true },
+                { label: 'Website', value: job.orgWebsite, fullWidth: true }
+            ];
+
+            document.getElementById('modalBody').innerHTML = '<div class="detail-grid">' +
+                fields.filter(f => f.value).map(f =>
+                    `<div class="detail-item${f.fullWidth ? ' full-width' : ''}">
+                        <div class="detail-label">${f.label}</div>
+                        <div class="detail-value">${escapeHtml(f.value)}</div>
+                    </div>`
+                ).join('') + '</div>';
+
+            document.getElementById('detailModal').classList.add('active');
+            log(`Viewing details: ${job.position}`, 'info');
+        }
+
+        function closeModal() {
+            document.getElementById('detailModal').classList.remove('active');
+        }
+
+        function exportToExcel() {
+            const selectedJobs = jobs.filter(j => j.selected);
+            if (selectedJobs.length === 0) {
+                log('Export failed: No records selected.', 'error');
+                return;
+            }
+
+            log(`Exporting ${selectedJobs.length} records to Excel...`, 'info');
+
+            const headers = [
+                'Organization Name', 'Division / Department Name', 'Position', 'Duration',
+                'Term Posting For', 'Job City', 'Job Province/State', 'Postal Code',
+                'Organization Website', 'Organization Website.1', 'INDUSTRY (required)', 'NOC Code',
+                'Salary Amount', 'Salary Payment Frequency', 'Hours Per Week', 'Salary Not Available',
+                'Employment Type', 'Vacancies', 'Expiry Date',
+                'Languages', 'Education', 'Experience', 'Work Setting', 'Tasks', 'Responsibilities',
+                'Certificates/Licences', 'Personal Suitability', 'Computer Skills', 'Specialization',
+                'Security Requirements', 'Transportation', 'Work Conditions', 'Weight Handling',
+                'Health Benefits', 'Financial Benefits', 'Long Term Benefits', 'Other Benefits', 'Eligibility'
+            ];
+
+            const data = selectedJobs.map(job => {
+                let shortWebsite = '';
+                try { shortWebsite = job.orgWebsite ? new URL(job.orgWebsite).hostname.replace('www.', '') : ''; }
+                catch (e) { shortWebsite = job.orgWebsite || ''; }
+
+                return [
+                    job.orgName || '', job.division || job.orgName || '', job.position || '', job.employmentType || '',
+                    job.termPosting || '', job.jobCity || '', job.jobProvince || '', job.postalCode || '',
+                    job.orgWebsite || '', shortWebsite, job.nocTitle || '', job.nocCode || '',
+                    job.salaryAmount || '', job.salaryFreq || 'hourly', job.hoursPerWeek || '', job.salaryNotAvailable || 'no',
+                    job.employmentType || '', job.vacancies || '', job.expiryDate || '',
+                    job.languages || '', job.education || '', job.experience || '', job.workSetting || '',
+                    job.tasks || '', job.responsibilities || '', job.certificates || '', job.personalSuitability || '',
+                    job.computerSkills || '', job.specialization || '', job.securityRequirements || '',
+                    job.transportation || '', job.workConditions || '', job.weightHandling || '',
+                    job.healthBenefits || '', job.financialBenefits || '', job.longTermBenefits || '',
+                    job.otherBenefits || '', job.eligibility || ''
+                ];
+            });
+
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.aoa_to_sheet([headers, ...data]);
+            ws['!cols'] = headers.map(h => ({ wch: ['Tasks', 'Responsibilities', 'Education'].includes(h) ? 50 : 20 }));
+            XLSX.utils.book_append_sheet(wb, ws, 'Sourcing');
+
+            const filename = `Sourcing_${new Date().toISOString().split('T')[0]}.xlsx`;
+            XLSX.writeFile(wb, filename);
+
+            log(`Export complete: ${filename}`, 'success');
+        }
+
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+        document.getElementById('detailModal').addEventListener('click', e => { if (e.target.id === 'detailModal') closeModal(); });
+    </script>
+</body>
+</html>
