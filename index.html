@@ -832,7 +832,8 @@
         let currentPage = 1;
         let currentFilters = {};
         let isLoading = false;
-        const API_BASE = '';
+        // Auto-detect: use localhost for local dev, empty for Vercel
+        const API_BASE = window.location.hostname === 'localhost' ? 'http://localhost:3000' : '';
 
         function getTime() {
             return new Date().toLocaleTimeString('en-US', { hour12: false });
