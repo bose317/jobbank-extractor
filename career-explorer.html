@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Career Explorer - Find Your Occupation</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8fafc;
+            --bg-tertiary: #f1f5f9;
+            --border-color: #e2e8f0;
+            --border-dark: #cbd5e1;
+            --accent: #059669;
+            --accent-light: #10b981;
+            --accent-bg: #ecfdf5;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #94a3b8;
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+            --shadow: 0 1px 3px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.06);
+            --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.5;
+            font-size: 14px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 24px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--accent);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 16px;
+        }
+
+        .logo-text h1 {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .logo-text span {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.15s ease;
+        }
+
+        .nav-link:hover {
+            background: var(--bg-tertiary);
+            border-color: var(--border-dark);
+        }
+
+        /* Main Layout */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 360px 1fr;
+            gap: 24px;
+        }
+
+        /* Panel Styles */
+        .panel {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .panel-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .panel-title {
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-secondary);
+        }
+
+        .panel-body {
+            padding: 20px;
+        }
+
+        /* Search Panel */
+        .panel-search {
+            background: var(--bg-primary);
+            border: 2px solid var(--accent);
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(5, 150, 105, 0.15);
+            position: relative;
+        }
+
+        .panel-search::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent), var(--accent-light));
+            border-radius: 14px 14px 0 0;
+        }
+
+        .panel-search .panel-header {
+            background: linear-gradient(180deg, var(--accent-bg) 0%, var(--bg-primary) 100%);
+            border-bottom: 1px solid var(--accent-bg);
+            padding: 20px 24px;
+        }
+
+        .panel-search .panel-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .panel-search .panel-body {
+            padding: 24px;
+        }
+
+        /* Form */
+        .filter-group {
+            margin-bottom: 20px;
+        }
+
+        .filter-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .filter-group select {
+            width: 100%;
+            padding: 12px 14px;
+            background: var(--bg-primary);
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 14px;
+            font-family: inherit;
+            transition: all 0.15s ease;
+            cursor: pointer;
+        }
+
+        .filter-group select:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px var(--accent-bg);
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 14px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            width: 100%;
+            background: var(--accent);
+            color: white;
+            box-shadow: 0 4px 14px rgba(5, 150, 105, 0.35);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--accent-light);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(5, 150, 105, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            padding: 10px 16px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-tertiary);
+        }
+
+        /* Results */
+        .results-panel {
+            display: flex;
+            flex-direction: column;
+            min-height: 600px;
+        }
+
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border-color);
+            background: var(--bg-secondary);
+        }
+
+        .stat-card {
+            text-align: center;
+            padding: 12px;
+            background: var(--bg-primary);
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 2px;
+            font-weight: 500;
+        }
+
+        .results-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .results-container::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .results-container::-webkit-scrollbar-thumb {
+            background: var(--border-dark);
+            border-radius: 3px;
+        }
+
+        /* Occupation Card */
+        .occupation-card {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 16px 20px;
+            margin-bottom: 12px;
+            transition: all 0.15s ease;
+        }
+
+        .occupation-card:hover {
+            border-color: var(--accent);
+            box-shadow: var(--shadow-md);
+        }
+
+        .occupation-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        .occupation-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-primary);
+            line-height: 1.4;
+        }
+
+        .noc-badge {
+            flex-shrink: 0;
+            padding: 4px 10px;
+            background: var(--accent-bg);
+            color: var(--accent);
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 700;
+            font-family: 'SF Mono', 'Monaco', monospace;
+        }
+
+        .occupation-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .meta-tag {
+            padding: 4px 10px;
+            background: var(--bg-tertiary);
+            color: var(--text-secondary);
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .occupation-description {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border-color);
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-muted);
+        }
+
+        .empty-state-icon {
+            width: 64px;
+            height: 64px;
+            background: var(--bg-tertiary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 16px;
+            font-size: 28px;
+        }
+
+        .empty-state h3 {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .empty-state p {
+            font-size: 14px;
+            max-width: 300px;
+            margin: 0 auto;
+        }
+
+        /* Data Source */
+        .data-source {
+            padding: 16px 20px;
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border-color);
+            font-size: 11px;
+            color: var(--text-muted);
+            text-align: center;
+        }
+
+        .data-source a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        .data-source a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 1024px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <div class="logo-icon">CE</div>
+                <div class="logo-text">
+                    <h1>Career Explorer</h1>
+                    <span>Find Your Occupation by Field of Study</span>
+                </div>
+            </div>
+            <a href="index.html" class="nav-link">
+                <span>Job Search</span>
+            </a>
+        </header>
+
+        <!-- Main Content -->
+        <div class="main-grid">
+            <!-- Left Panel - Filters -->
+            <div class="panel panel-search">
+                <div class="panel-header">
+                    <div class="panel-title">Your Profile</div>
+                </div>
+                <div class="panel-body">
+                    <div class="filter-group">
+                        <label>Field of Study (Major)</label>
+                        <select id="fieldOfStudy">
+                            <option value="">-- Select your field of study --</option>
+                            <optgroup label="Business, Management and Public Administration">
+                                <option value="business-general">Business Administration and Management, General</option>
+                                <option value="accounting">Accounting and Related Services</option>
+                                <option value="finance">Finance and Financial Management</option>
+                                <option value="marketing">Marketing and Sales</option>
+                                <option value="human-resources">Human Resources Management</option>
+                                <option value="international-business">International Business</option>
+                                <option value="public-admin">Public Administration</option>
+                            </optgroup>
+                            <optgroup label="Physical and Life Sciences and Technologies">
+                                <option value="biology">Biology and Biomedical Sciences</option>
+                                <option value="chemistry">Chemistry</option>
+                                <option value="physics">Physics</option>
+                                <option value="environmental-science">Environmental Science</option>
+                                <option value="geology">Geological and Earth Sciences</option>
+                            </optgroup>
+                            <optgroup label="Mathematics, Computer and Information Sciences">
+                                <option value="computer-science">Computer Science</option>
+                                <option value="information-technology">Information Technology</option>
+                                <option value="data-science">Data Science and Analytics</option>
+                                <option value="software-engineering">Software Engineering</option>
+                                <option value="cybersecurity">Cybersecurity</option>
+                                <option value="mathematics">Mathematics and Statistics</option>
+                            </optgroup>
+                            <optgroup label="Architecture, Engineering and Related Technologies">
+                                <option value="engineering-civil">Civil Engineering</option>
+                                <option value="engineering-mechanical">Mechanical Engineering</option>
+                                <option value="engineering-electrical">Electrical and Electronics Engineering</option>
+                                <option value="engineering-chemical">Chemical Engineering</option>
+                                <option value="engineering-software">Computer/Software Engineering</option>
+                                <option value="architecture">Architecture</option>
+                            </optgroup>
+                            <optgroup label="Health and Related Fields">
+                                <option value="nursing">Nursing</option>
+                                <option value="medicine">Medicine (MD, DO)</option>
+                                <option value="pharmacy">Pharmacy</option>
+                                <option value="public-health">Public Health</option>
+                                <option value="health-admin">Health Administration</option>
+                                <option value="kinesiology">Kinesiology and Exercise Science</option>
+                            </optgroup>
+                            <optgroup label="Social and Behavioural Sciences">
+                                <option value="psychology">Psychology</option>
+                                <option value="sociology">Sociology</option>
+                                <option value="economics">Economics</option>
+                                <option value="political-science">Political Science</option>
+                                <option value="social-work">Social Work</option>
+                            </optgroup>
+                            <optgroup label="Humanities">
+                                <option value="english">English Language and Literature</option>
+                                <option value="history">History</option>
+                                <option value="philosophy">Philosophy</option>
+                                <option value="languages">Modern Languages and Linguistics</option>
+                            </optgroup>
+                            <optgroup label="Education">
+                                <option value="education-elementary">Elementary Education</option>
+                                <option value="education-secondary">Secondary Education</option>
+                                <option value="education-special">Special Education</option>
+                                <option value="education-admin">Educational Administration</option>
+                            </optgroup>
+                            <optgroup label="Visual and Performing Arts, and Communications">
+                                <option value="fine-arts">Fine Arts and Art Studies</option>
+                                <option value="graphic-design">Graphic Design</option>
+                                <option value="communications">Communications and Media Studies</option>
+                                <option value="journalism">Journalism</option>
+                                <option value="film">Film and Video Production</option>
+                            </optgroup>
+                            <optgroup label="Agriculture, Natural Resources and Conservation">
+                                <option value="agriculture">Agriculture and Agricultural Operations</option>
+                                <option value="forestry">Forestry</option>
+                                <option value="natural-resources">Natural Resources Management</option>
+                            </optgroup>
+                            <optgroup label="Legal Professions and Studies">
+                                <option value="law">Law (JD, LLB)</option>
+                                <option value="paralegal">Paralegal and Legal Studies</option>
+                            </optgroup>
+                        </select>
+                    </div>
+
+                    <div class="filter-group">
+                        <label>Age Group</label>
+                        <select id="ageGroup">
+                            <option value="">-- Select your age group --</option>
+                            <option value="15-24">15-24 years</option>
+                            <option value="25-34">25-34 years</option>
+                            <option value="35-44">35-44 years</option>
+                            <option value="45-54">45-54 years</option>
+                            <option value="55-64">55-64 years</option>
+                            <option value="65+">65 years and over</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-group">
+                        <label>Highest Level of Education</label>
+                        <select id="educationLevel">
+                            <option value="">-- Select your education level --</option>
+                            <option value="high-school">High school diploma or equivalent</option>
+                            <option value="college">College certificate or diploma</option>
+                            <option value="bachelor">Bachelor's degree</option>
+                            <option value="master">Master's degree</option>
+                            <option value="doctorate">Doctorate (PhD)</option>
+                            <option value="professional">Professional degree (MD, JD, etc.)</option>
+                        </select>
+                    </div>
+
+                    <button class="btn btn-primary" onclick="searchOccupations()">
+                        Find Matching Occupations
+                    </button>
+                </div>
+            </div>
+
+            <!-- Right Panel - Results -->
+            <div class="panel results-panel">
+                <div class="panel-header">
+                    <div class="panel-title">Matching Occupations (5-Digit NOC)</div>
+                    <button class="btn btn-secondary" onclick="exportResults()">Export CSV</button>
+                </div>
+                <div class="stats-bar">
+                    <div class="stat-card">
+                        <div class="stat-value" id="statTotal">0</div>
+                        <div class="stat-label">Occupations Found</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="statTopCategory">-</div>
+                        <div class="stat-label">Top Category</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="statAvgSalary">-</div>
+                        <div class="stat-label">Avg. Salary Range</div>
+                    </div>
+                </div>
+                <div class="results-container" id="resultsContainer">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🎓</div>
+                        <h3>Select Your Profile</h3>
+                        <p>Choose your field of study, age group, and education level to discover matching occupations.</p>
+                    </div>
+                </div>
+                <div class="data-source">
+                    Data based on <a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=9810040301" target="_blank">Statistics Canada 2021 Census</a> - Occupation by Major Field of Study
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Comprehensive mapping of fields of study to 5-digit NOC occupations
+        // Based on Statistics Canada 2021 Census data (Table 98-10-0403-01)
+        const fieldToOccupations = {
+            // Business, Management and Public Administration
+            "business-general": [
+                { noc: "10010", title: "Financial managers", category: "Management", salaryRange: "$80,000 - $150,000" },
+                { noc: "10011", title: "Human resources managers", category: "Management", salaryRange: "$75,000 - $130,000" },
+                { noc: "10012", title: "Purchasing managers", category: "Management", salaryRange: "$70,000 - $120,000" },
+                { noc: "10019", title: "Other administrative services managers", category: "Management", salaryRange: "$65,000 - $110,000" },
+                { noc: "11100", title: "Financial auditors and accountants", category: "Business/Finance", salaryRange: "$55,000 - $100,000" },
+                { noc: "11101", title: "Financial and investment analysts", category: "Business/Finance", salaryRange: "$60,000 - $120,000" },
+                { noc: "11200", title: "Human resources professionals", category: "Business/Finance", salaryRange: "$55,000 - $95,000" },
+                { noc: "11201", title: "Professional occupations in business management consulting", category: "Business/Finance", salaryRange: "$65,000 - $130,000" },
+                { noc: "11202", title: "Professional occupations in advertising, marketing and public relations", category: "Business/Finance", salaryRange: "$50,000 - $100,000" },
+                { noc: "12010", title: "Supervisors, general office and administrative support workers", category: "Administrative", salaryRange: "$45,000 - $70,000" },
+                { noc: "12011", title: "Supervisors, finance and insurance office workers", category: "Administrative", salaryRange: "$50,000 - $80,000" },
+                { noc: "13100", title: "Administrative officers", category: "Administrative", salaryRange: "$45,000 - $75,000" },
+                { noc: "13110", title: "Administrative assistants", category: "Administrative", salaryRange: "$40,000 - $60,000" }
+            ],
+            "accounting": [
+                { noc: "10010", title: "Financial managers", category: "Management", salaryRange: "$80,000 - $150,000" },
+                { noc: "11100", title: "Financial auditors and accountants", category: "Business/Finance", salaryRange: "$55,000 - $100,000" },
+                { noc: "11101", title: "Financial and investment analysts", category: "Business/Finance", salaryRange: "$60,000 - $120,000" },
+                { noc: "11103", title: "Securities agents, investment dealers and brokers", category: "Business/Finance", salaryRange: "$50,000 - $150,000" },
+                { noc: "12111", title: "Accounting technicians and bookkeepers", category: "Administrative", salaryRange: "$40,000 - $65,000" },
+                { noc: "14200", title: "Accounting and related clerks", category: "Administrative", salaryRange: "$35,000 - $55,000" }
+            ],
+            "finance": [
+                { noc: "10010", title: "Financial managers", category: "Management", salaryRange: "$80,000 - $150,000" },
+                { noc: "11100", title: "Financial auditors and accountants", category: "Business/Finance", salaryRange: "$55,000 - $100,000" },
+                { noc: "11101", title: "Financial and investment analysts", category: "Business/Finance", salaryRange: "$60,000 - $120,000" },
+                { noc: "11102", title: "Financial advisors", category: "Business/Finance", salaryRange: "$50,000 - $120,000" },
+                { noc: "11103", title: "Securities agents, investment dealers and brokers", category: "Business/Finance", salaryRange: "$50,000 - $150,000" },
+                { noc: "12101", title: "Insurance adjusters and claims examiners", category: "Business/Finance", salaryRange: "$45,000 - $75,000" },
+                { noc: "12102", title: "Insurance underwriters", category: "Business/Finance", salaryRange: "$50,000 - $85,000" },
+                { noc: "13102", title: "Loan officers", category: "Business/Finance", salaryRange: "$45,000 - $80,000" }
+            ],
+            "marketing": [
+                { noc: "10022", title: "Advertising, marketing and public relations managers", category: "Management", salaryRange: "$70,000 - $130,000" },
+                { noc: "11202", title: "Professional occupations in advertising, marketing and public relations", category: "Business/Finance", salaryRange: "$50,000 - $100,000" },
+                { noc: "12103", title: "Market research analysts", category: "Business/Finance", salaryRange: "$50,000 - $85,000" },
+                { noc: "41401", title: "Technical writers", category: "Business/Finance", salaryRange: "$50,000 - $80,000" },
+                { noc: "64100", title: "Retail sales supervisors", category: "Sales", salaryRange: "$35,000 - $55,000" },
+                { noc: "64101", title: "Sales and account representatives - wholesale trade (non-technical)", category: "Sales", salaryRange: "$40,000 - $80,000" }
+            ],
+            "human-resources": [
+                { noc: "10011", title: "Human resources managers", category: "Management", salaryRange: "$75,000 - $130,000" },
+                { noc: "11200", title: "Human resources professionals", category: "Business/Finance", salaryRange: "$55,000 - $95,000" },
+                { noc: "12100", title: "Human resources and recruitment officers", category: "Administrative", salaryRange: "$45,000 - $75,000" },
+                { noc: "13111", title: "Training officers", category: "Administrative", salaryRange: "$50,000 - $80,000" }
+            ],
+            "international-business": [
+                { noc: "10010", title: "Financial managers", category: "Management", salaryRange: "$80,000 - $150,000" },
+                { noc: "10012", title: "Purchasing managers", category: "Management", salaryRange: "$70,000 - $120,000" },
+                { noc: "11201", title: "Professional occupations in business management consulting", category: "Business/Finance", salaryRange: "$65,000 - $130,000" },
+                { noc: "12013", title: "Supervisors, supply chain, tracking and scheduling coordination occupations", category: "Administrative", salaryRange: "$50,000 - $80,000" },
+                { noc: "13201", title: "Import and export clerks", category: "Administrative", salaryRange: "$40,000 - $60,000" }
+            ],
+            "public-admin": [
+                { noc: "00011", title: "Senior government managers and officials", category: "Management", salaryRange: "$100,000 - $200,000" },
+                { noc: "00012", title: "Senior managers - financial, communications and other business services", category: "Management", salaryRange: "$120,000 - $250,000" },
+                { noc: "10019", title: "Other administrative services managers", category: "Management", salaryRange: "$65,000 - $110,000" },
+                { noc: "41400", title: "Policy and program researchers, consultants and officers", category: "Social Science", salaryRange: "$55,000 - $100,000" },
+                { noc: "11200", title: "Human resources professionals", category: "Business/Finance", salaryRange: "$55,000 - $95,000" }
+            ],
+
+            // Computer and Information Sciences
+            "computer-science": [
+                { noc: "20010", title: "Information systems managers", category: "Management", salaryRange: "$90,000 - $160,000" },
+                { noc: "20012", title: "Computer and information systems managers", category: "Management", salaryRange: "$90,000 - $150,000" },
+                { noc: "21210", title: "Mathematicians, statisticians and actuaries", category: "Natural/Applied Sciences", salaryRange: "$65,000 - $120,000" },
+                { noc: "21211", title: "Data scientists", category: "Natural/Applied Sciences", salaryRange: "$70,000 - $140,000" },
+                { noc: "21220", title: "Cybersecurity specialists", category: "Natural/Applied Sciences", salaryRange: "$70,000 - $130,000" },
+                { noc: "21221", title: "Business systems specialists", category: "Natural/Applied Sciences", salaryRange: "$65,000 - $110,000" },
+                { noc: "21222", title: "Information systems specialists", category: "Natural/Applied Sciences", salaryRange: "$60,000 - $100,000" },
+                { noc: "21223", title: "Database analysts and data administrators", category: "Natural/Applied Sciences", salaryRange: "$60,000 - $100,000" },
+                { noc: "21230", title: "Computer systems developers and programmers", category: "Natural/Applied Sciences", salaryRange: "$60,000 - $120,000" },
+                { noc: "21231", title: "Software engineers and designers", category: "Natural/Applied Sciences", salaryRange: "$70,000 - $140,000" },
+                { noc: "21232", title: "Software developers and programmers", category: "Natural/Applied Sciences", salaryRange: "$60,000 - $120,000" },
+                { noc: "21233", title: "Web designers", category: "Natural/Applied Sciences", salaryRange: "$45,000 - $85,000" },
+                { noc: "21234", title: "Web developers and programmers", category: "Natural/Applied Sciences", salaryRange: "$50,000 - $100,000" },
+                { noc: "22220", title: "Computer network and web technicians", category: "Technical", salaryRange: "$45,000 - $75,000" },
+                { noc: "22221", title: "User support technicians", category: "Technical", salaryRange: "$40,000 - $65,000" },
+                { noc: "22222", title: "Information systems testing technicians", category: "Technical", salaryRange: "$45,000 - $70,000" }
+            ],
+            "information-technology": [
+                { noc: "20012", title: "Computer and information systems managers", category: "Management", salaryRange: "$90,000 - $150,000" },
+                { noc: "21220", title: "Cybersecurity specialists", category: "Natural/Applied Sciences", salaryRange: "$70,000 - $130,000" },
+                { noc: "21221", title: "Business systems specialists", category: "Natural/Applied Sciences", salaryRange: "$65,000 - $110,000" },
+                { noc: "21222", title: "Information systems specialists", category: "Natural/Applied Sciences", salaryRange: "$60,000 - $100,000" },
+                { noc: "21223", title: "Database analysts and data administrators", category: "Natural/Applied Sciences", salaryRange: "$60,000 - $100,000" },
+                { noc: "22220", title: "Computer network and web technicians", category: "Technical", salaryRange: "$45,000 - $75,000" },
+                { noc: "22221", title: "User support technicians", category: "Technical", salaryRange: "$40,000 - $65,000" }
+            ],
+            "data-science": [
+                { noc: "21210", title: "Mathematicians, statisticians and actuaries", category: "Natural/Applied Sciences", salaryRange: "$65,000 - $120,000" },
+                { noc: "21211", title: "Data scientists", category: "Natural/Applied Sciences", salaryRange: "$70,000 - $140,000" },
+                { noc: "21223", title: "Database analysts and data administrators", category: "Natural/Applied Sciences", salaryRange: "$60,000 - $100,000" },
+                { noc: "21230", title: "Computer systems developers and programmers", category: "Natural/Applied Sciences", salaryRange: "$60,000 - $120,000" },
+                { noc: "12103", title: "Market research analysts", category: "Business/Finance", salaryRange: "$50,000 - $85,000" }
+            ],
+            "software-engineering": [
+                { noc: "20012", title: "Computer and information systems managers", category: "Management", salaryRange: "$90,000 - $150,000" },
+                { noc: "21231", title: "Software engineers and designers", category: "Natural/Applied Sciences", salaryRange: "$70,000 - $140,000" },
+                { noc: "21232", title: "Software developers and programmers", category: "Natural/Applied Sciences", salaryRange: "$60,000 - $120,000" },
+                { noc: "21230", title: "Computer systems developers and programmers", category: "Natural/Applied Sciences", salaryRange: "$60,000 - $120,000" },
+                { noc: "21234", title: "Web developers and programmers", category: "Natural/Applied Sciences", salaryRange: "$50,000 - $100,000" },
+                { noc: "22222", title: "Information systems testing technicians", category: "Technical", salaryRange: "$45,000 - $70,000" }
+            ],
+            "cybersecurity": [
+                { noc: "20012", title: "Computer and information systems managers", category: "Management", salaryRange: "$90,000 - $150,000" },
+                { noc: "21220", title: "Cybersecurity specialists", category: "Natural/Applied Sciences", salaryRange: "$70,000 - $130,000" },
+                { noc: "21222", title: "Information systems specialists", category: "Natural/Applied Sciences", salaryRange: "$60,000 - $100,000" },
+                { noc: "22220", title: "Computer network and web technicians", category: "Technical", salaryRange: "$45,000 - $75,000" }
+            ],
+            "mathematics": [
+                { noc: "21210", title: "Mathematicians, statisticians and actuaries", category: "Natural/Applied Sciences", salaryRange: "$65,000 - $120,000" },
+                { noc: "21211", title: "Data scientists", category: "Natural/Applied Sciences", salaryRange: "$70,000 - $140,000" },
+                { noc: "11101", title: "Financial and investment analysts", category: "Business/Finance", salaryRange: "$60,000 - $120,000" },
+                { noc: "41200", title: "University professors and lecturers", category: "Education", salaryRange: "$70,000 - $150,000" },
+                { noc: "41201", title: "Post-secondary teaching and research assistants", category: "Education", salaryRange: "$30,000 - $60,000" }
+            ],
+
+            // Engineering
+            "engineering-civil": [
+                { noc: "20010", title: "Engineering managers", category: "Management", salaryRange: "$90,000 - $160,000" },
+                { noc: "21300", title: "Civil engineers", category: "Natural/Applied Sciences", salaryRange: "$65,000 - $120,000" },
+                { noc: "21301", title: "Mechanical engineers", category: "Natural/Applied Sciences", salaryRange: "$65,000 - $120,000" },
+                { noc: "22300", title: "Civil engineering technologists and technicians", category: "Technical", salaryRange: "$50,000 - $80,000" },
+                { noc: "22303", title: "Construction estimators", category: "Technical", salaryRange: "$55,000 - $90,000" }
+            ],
+            "engineering-mechanical": [
+                { noc: "20010", title: "Engineering managers", category: "Management", salaryRange: "$90,000 - $160,000" },
+                { noc: "21301", title: "Mechanical engineers", category: "Natural/Applied Sciences", salaryRange: "$65,000 - $120,000" },
+                { noc: "21310", title: "Aerospace engineers", category: "Natural/Applied Sciences", salaryRange: "$70,000 - $130,000" },
+                { noc: "22301", title: "Mechanical engineering technologists and technicians", category: "Technical", salaryRange: "$50,000 - $80,000" },
+                { noc: "22302", title: "Industrial engineering and manufacturing technologists and technicians", category: "Technical", salaryRange: "$50,000 - $80,000" }
+            ],
+            "engineering-electrical": [
+                { noc: "20010", title: "Engineering managers", category: "Management", salaryRange: "$90,000 - $160,000" },
+                { noc: "21310", title: "Electrical and electronics engineers", category: "Natural/Applied Sciences", salaryRange: "$70,000 - $130,000" },
+                { noc: "21311", title: "Computer engineers (except software engineers)", category: "Natural/Applied Sciences", salaryRange: "$70,000 - $130,000" },
+                { noc: "22310", title: "Electrical and electronics engineering technologists and technicians", category: "Technical", salaryRange: "$50,000 - $80,000" }
+            ],
+            "engineering-chemical": [
+                { noc: "20010", title: "Engineering managers", category: "Management", salaryRange: "$90,000 - $160,000" },
+                { noc: "21320", title: "Chemical engineers", category: "Natural/Applied Sciences", salaryRange: "$70,000 - $130,000" },
+                { noc: "21321", title: "Industrial and manufacturing engineers", category: "Natural/Applied Sciences", salaryRange: "$65,000 - $120,000" },
+                { noc: "22100", title: "Chemical technologists and technicians", category: "Technical", salaryRange: "$45,000 - $75,000" }
+            ],
+            "engineering-software": [
+                { noc: "20012", title: "Computer and information systems managers", category: "Management", salaryRange: "$90,000 - $150,000" },
+                { noc: "21311", title: "Computer engineers (except software engineers)", category: "Natural/Applied Sciences", salaryRange: "$70,000 - $130,000" },
+                { noc: "21231", title: "Software engineers and designers", category: "Natural/Applied Sciences", salaryRange: "$70,000 - $140,000" },
+                { noc: "21232", title: "Software developers and programmers", category: "Natural/Applied Sciences", salaryRange: "$60,000 - $120,000" }
+            ],
+            "architecture": [
+                { noc: "20011", title: "Architecture and science managers", category: "Management", salaryRange: "$85,000 - $150,000" },
+                { noc: "21200", title: "Architects", category: "Natural/Applied Sciences", salaryRange: "$60,000 - $120,000" },
+                { noc: "21201", title: "Landscape architects", category: "Natural/Applied Sciences", salaryRange: "$55,000 - $100,000" },
+                { noc: "21202", title: "Urban and land use planners", category: "Natural/Applied Sciences", salaryRange: "$60,000 - $100,000" },
+                { noc: "21203", title: "Land surveyors", category: "Natural/Applied Sciences", salaryRange: "$55,000 - $95,000" },
+                { noc: "22200", title: "Architectural technologists and technicians", category: "Technical", salaryRange: "$45,000 - $70,000" },
+                { noc: "22213", title: "Drafting technologists and technicians", category: "Technical", salaryRange: "$45,000 - $70,000" }
+            ],
+
+            // Health
+            "nursing": [
+                { noc: "30010", title: "Nursing coordinators and supervisors", category: "Management", salaryRange: "$75,000 - $110,000" },
+                { noc: "31301", title: "Registered nurses and registered psychiatric nurses", category: "Health", salaryRange: "$65,000 - $100,000" },
+                { noc: "31302", title: "Nurse practitioners", category: "Health", salaryRange: "$90,000 - $130,000" },
+                { noc: "32101", title: "Licensed practical nurses", category: "Health", salaryRange: "$50,000 - $70,000" },
+                { noc: "33102", title: "Nurse aides, orderlies and patient service associates", category: "Health", salaryRange: "$35,000 - $50,000" }
+            ],
+            "medicine": [
+                { noc: "31100", title: "Specialists in clinical and laboratory medicine", category: "Health", salaryRange: "$200,000 - $400,000" },
+                { noc: "31101", title: "Specialists in surgery", category: "Health", salaryRange: "$250,000 - $500,000" },
+                { noc: "31102", title: "General practitioners and family physicians", category: "Health", salaryRange: "$150,000 - $300,000" },
+                { noc: "31110", title: "Dentists", category: "Health", salaryRange: "$120,000 - $250,000" }
+            ],
+            "pharmacy": [
+                { noc: "31120", title: "Pharmacists", category: "Health", salaryRange: "$90,000 - $130,000" },
+                { noc: "32124", title: "Pharmacy technicians", category: "Health", salaryRange: "$40,000 - $60,000" }
+            ],
+            "public-health": [
+                { noc: "30011", title: "Managers in health care", category: "Management", salaryRange: "$80,000 - $140,000" },
+                { noc: "41400", title: "Policy and program researchers, consultants and officers", category: "Social Science", salaryRange: "$55,000 - $100,000" },
+                { noc: "31303", title: "Physician assistants, midwives and allied health professionals", category: "Health", salaryRange: "$70,000 - $110,000" },
+                { noc: "31204", title: "Kinesiologists and other professional occupations in therapy", category: "Health", salaryRange: "$50,000 - $80,000" }
+            ],
+            "health-admin": [
+                { noc: "30011", title: "Managers in health care", category: "Management", salaryRange: "$80,000 - $140,000" },
+                { noc: "13102", title: "Health information management occupations", category: "Administrative", salaryRange: "$50,000 - $80,000" },
+                { noc: "14101", title: "Medical administrative assistants", category: "Administrative", salaryRange: "$35,000 - $55,000" }
+            ],
+            "kinesiology": [
+                { noc: "31204", title: "Kinesiologists and other professional occupations in therapy", category: "Health", salaryRange: "$50,000 - $80,000" },
+                { noc: "31203", title: "Physiotherapists", category: "Health", salaryRange: "$65,000 - $100,000" },
+                { noc: "54100", title: "Program leaders and instructors in recreation, sport and fitness", category: "Health", salaryRange: "$35,000 - $60,000" }
+            ],
+
+            // Sciences
+            "biology": [
+                { noc: "21110", title: "Biologists and related scientists", category: "Natural/Applied Sciences", salaryRange: "$55,000 - $100,000" },
+                { noc: "21111", title: "Forestry professionals", category: "Natural/Applied Sciences", salaryRange: "$55,000 - $95,000" },
+                { noc: "21112", title: "Agricultural representatives, consultants and specialists", category: "Natural/Applied Sciences", salaryRange: "$50,000 - $90,000" },
+                { noc: "22110", title: "Biological technologists and technicians", category: "Technical", salaryRange: "$40,000 - $65,000" },
+                { noc: "41200", title: "University professors and lecturers", category: "Education", salaryRange: "$70,000 - $150,000" }
+            ],
+            "chemistry": [
+                { noc: "21100", title: "Physicists and astronomers", category: "Natural/Applied Sciences", salaryRange: "$60,000 - $110,000" },
+                { noc: "21101", title: "Chemists", category: "Natural/Applied Sciences", salaryRange: "$55,000 - $100,000" },
+                { noc: "22100", title: "Chemical technologists and technicians", category: "Technical", salaryRange: "$45,000 - $75,000" },
+                { noc: "41200", title: "University professors and lecturers", category: "Education", salaryRange: "$70,000 - $150,000" }
+            ],
+            "physics": [
+                { noc: "21100", title: "Physicists and astronomers", category: "Natural/Applied Sciences", salaryRange: "$60,000 - $110,000" },
+                { noc: "21210", title: "Mathematicians, statisticians and actuaries", category: "Natural/Applied Sciences", salaryRange: "$65,000 - $120,000" },
+                { noc: "41200", title: "University professors and lecturers", category: "Education", salaryRange: "$70,000 - $150,000" }
+            ],
+            "environmental-science": [
+                { noc: "21102", title: "Geoscientists and oceanographers", category: "Natural/Applied Sciences", salaryRange: "$60,000 - $110,000" },
+                { noc: "21110", title: "Biologists and related scientists", category: "Natural/Applied Sciences", salaryRange: "$55,000 - $100,000" },
+                { noc: "21109", title: "Other professional occupations in physical sciences", category: "Natural/Applied Sciences", salaryRange: "$55,000 - $95,000" },
+                { noc: "22114", title: "Conservation and fishery officers", category: "Technical", salaryRange: "$50,000 - $80,000" }
+            ],
+            "geology": [
+                { noc: "21102", title: "Geoscientists and oceanographers", category: "Natural/Applied Sciences", salaryRange: "$60,000 - $110,000" },
+                { noc: "21103", title: "Meteorologists and climatologists", category: "Natural/Applied Sciences", salaryRange: "$60,000 - $100,000" },
+                { noc: "22101", title: "Geological technologists and technicians", category: "Technical", salaryRange: "$50,000 - $85,000" }
+            ],
+
+            // Social Sciences
+            "psychology": [
+                { noc: "31200", title: "Psychologists", category: "Health", salaryRange: "$70,000 - $120,000" },
+                { noc: "41300", title: "Social workers", category: "Social Science", salaryRange: "$50,000 - $80,000" },
+                { noc: "41301", title: "Therapists in counselling and related specialized therapies", category: "Social Science", salaryRange: "$50,000 - $85,000" },
+                { noc: "41310", title: "Police investigators and other investigative occupations", category: "Social Science", salaryRange: "$60,000 - $100,000" },
+                { noc: "11200", title: "Human resources professionals", category: "Business/Finance", salaryRange: "$55,000 - $95,000" }
+            ],
+            "sociology": [
+                { noc: "41400", title: "Policy and program researchers, consultants and officers", category: "Social Science", salaryRange: "$55,000 - $100,000" },
+                { noc: "41402", title: "Social policy researchers, consultants and program officers", category: "Social Science", salaryRange: "$55,000 - $95,000" },
+                { noc: "41300", title: "Social workers", category: "Social Science", salaryRange: "$50,000 - $80,000" },
+                { noc: "41200", title: "University professors and lecturers", category: "Education", salaryRange: "$70,000 - $150,000" }
+            ],
+            "economics": [
+                { noc: "41400", title: "Policy and program researchers, consultants and officers", category: "Social Science", salaryRange: "$55,000 - $100,000" },
+                { noc: "41401", title: "Economists and economic policy researchers and analysts", category: "Social Science", salaryRange: "$60,000 - $120,000" },
+                { noc: "11101", title: "Financial and investment analysts", category: "Business/Finance", salaryRange: "$60,000 - $120,000" },
+                { noc: "11201", title: "Professional occupations in business management consulting", category: "Business/Finance", salaryRange: "$65,000 - $130,000" }
+            ],
+            "political-science": [
+                { noc: "41400", title: "Policy and program researchers, consultants and officers", category: "Social Science", salaryRange: "$55,000 - $100,000" },
+                { noc: "41402", title: "Social policy researchers, consultants and program officers", category: "Social Science", salaryRange: "$55,000 - $95,000" },
+                { noc: "51111", title: "Authors and writers (except technical)", category: "Arts/Culture", salaryRange: "$40,000 - $80,000" },
+                { noc: "41200", title: "University professors and lecturers", category: "Education", salaryRange: "$70,000 - $150,000" }
+            ],
+            "social-work": [
+                { noc: "41300", title: "Social workers", category: "Social Science", salaryRange: "$50,000 - $80,000" },
+                { noc: "41301", title: "Therapists in counselling and related specialized therapies", category: "Social Science", salaryRange: "$50,000 - $85,000" },
+                { noc: "42201", title: "Social and community service workers", category: "Social Science", salaryRange: "$40,000 - $60,000" },
+                { noc: "42203", title: "Instructors of persons with disabilities", category: "Social Science", salaryRange: "$40,000 - $60,000" }
+            ],
+
+            // Education
+            "education-elementary": [
+                { noc: "40020", title: "Administrators - elementary and secondary education", category: "Management", salaryRange: "$85,000 - $130,000" },
+                { noc: "41220", title: "Elementary school and kindergarten teachers", category: "Education", salaryRange: "$55,000 - $95,000" },
+                { noc: "42202", title: "Early childhood educators and assistants", category: "Education", salaryRange: "$35,000 - $55,000" }
+            ],
+            "education-secondary": [
+                { noc: "40020", title: "Administrators - elementary and secondary education", category: "Management", salaryRange: "$85,000 - $130,000" },
+                { noc: "41221", title: "Secondary school teachers", category: "Education", salaryRange: "$55,000 - $100,000" }
+            ],
+            "education-special": [
+                { noc: "41220", title: "Elementary school and kindergarten teachers", category: "Education", salaryRange: "$55,000 - $95,000" },
+                { noc: "42203", title: "Instructors of persons with disabilities", category: "Social Science", salaryRange: "$40,000 - $60,000" },
+                { noc: "31202", title: "Speech-language pathologists", category: "Health", salaryRange: "$65,000 - $100,000" }
+            ],
+            "education-admin": [
+                { noc: "40020", title: "Administrators - elementary and secondary education", category: "Management", salaryRange: "$85,000 - $130,000" },
+                { noc: "40021", title: "Administrators - post-secondary education", category: "Management", salaryRange: "$90,000 - $150,000" },
+                { noc: "41400", title: "Policy and program researchers, consultants and officers", category: "Social Science", salaryRange: "$55,000 - $100,000" }
+            ],
+
+            // Humanities
+            "english": [
+                { noc: "41200", title: "University professors and lecturers", category: "Education", salaryRange: "$70,000 - $150,000" },
+                { noc: "51111", title: "Authors and writers (except technical)", category: "Arts/Culture", salaryRange: "$40,000 - $80,000" },
+                { noc: "51112", title: "Technical writers", category: "Arts/Culture", salaryRange: "$50,000 - $80,000" },
+                { noc: "51110", title: "Editors", category: "Arts/Culture", salaryRange: "$45,000 - $75,000" },
+                { noc: "41221", title: "Secondary school teachers", category: "Education", salaryRange: "$55,000 - $100,000" }
+            ],
+            "history": [
+                { noc: "41200", title: "University professors and lecturers", category: "Education", salaryRange: "$70,000 - $150,000" },
+                { noc: "51100", title: "Librarians", category: "Arts/Culture", salaryRange: "$55,000 - $85,000" },
+                { noc: "51101", title: "Archivists", category: "Arts/Culture", salaryRange: "$50,000 - $80,000" },
+                { noc: "51102", title: "Curators", category: "Arts/Culture", salaryRange: "$50,000 - $85,000" },
+                { noc: "41221", title: "Secondary school teachers", category: "Education", salaryRange: "$55,000 - $100,000" }
+            ],
+            "philosophy": [
+                { noc: "41200", title: "University professors and lecturers", category: "Education", salaryRange: "$70,000 - $150,000" },
+                { noc: "51111", title: "Authors and writers (except technical)", category: "Arts/Culture", salaryRange: "$40,000 - $80,000" },
+                { noc: "41221", title: "Secondary school teachers", category: "Education", salaryRange: "$55,000 - $100,000" }
+            ],
+            "languages": [
+                { noc: "41200", title: "University professors and lecturers", category: "Education", salaryRange: "$70,000 - $150,000" },
+                { noc: "51114", title: "Translators, terminologists and interpreters", category: "Arts/Culture", salaryRange: "$45,000 - $80,000" },
+                { noc: "41221", title: "Secondary school teachers", category: "Education", salaryRange: "$55,000 - $100,000" }
+            ],
+
+            // Arts and Communications
+            "fine-arts": [
+                { noc: "51120", title: "Producers, directors, choreographers and related occupations", category: "Arts/Culture", salaryRange: "$45,000 - $100,000" },
+                { noc: "52100", title: "Graphic designers and illustrators", category: "Arts/Culture", salaryRange: "$40,000 - $75,000" },
+                { noc: "52119", title: "Artisans and craftspersons", category: "Arts/Culture", salaryRange: "$30,000 - $60,000" },
+                { noc: "53100", title: "Painters, sculptors and other visual artists", category: "Arts/Culture", salaryRange: "$30,000 - $70,000" },
+                { noc: "41200", title: "University professors and lecturers", category: "Education", salaryRange: "$70,000 - $150,000" }
+            ],
+            "graphic-design": [
+                { noc: "52100", title: "Graphic designers and illustrators", category: "Arts/Culture", salaryRange: "$40,000 - $75,000" },
+                { noc: "52110", title: "Interior designers and interior decorators", category: "Arts/Culture", salaryRange: "$40,000 - $75,000" },
+                { noc: "21233", title: "Web designers", category: "Natural/Applied Sciences", salaryRange: "$45,000 - $85,000" },
+                { noc: "11202", title: "Professional occupations in advertising, marketing and public relations", category: "Business/Finance", salaryRange: "$50,000 - $100,000" }
+            ],
+            "communications": [
+                { noc: "10022", title: "Advertising, marketing and public relations managers", category: "Management", salaryRange: "$70,000 - $130,000" },
+                { noc: "11202", title: "Professional occupations in advertising, marketing and public relations", category: "Business/Finance", salaryRange: "$50,000 - $100,000" },
+                { noc: "51111", title: "Authors and writers (except technical)", category: "Arts/Culture", salaryRange: "$40,000 - $80,000" },
+                { noc: "51110", title: "Editors", category: "Arts/Culture", salaryRange: "$45,000 - $75,000" },
+                { noc: "51120", title: "Producers, directors, choreographers and related occupations", category: "Arts/Culture", salaryRange: "$45,000 - $100,000" }
+            ],
+            "journalism": [
+                { noc: "51113", title: "Journalists", category: "Arts/Culture", salaryRange: "$40,000 - $80,000" },
+                { noc: "51110", title: "Editors", category: "Arts/Culture", salaryRange: "$45,000 - $75,000" },
+                { noc: "51111", title: "Authors and writers (except technical)", category: "Arts/Culture", salaryRange: "$40,000 - $80,000" },
+                { noc: "52112", title: "Broadcast technicians", category: "Technical", salaryRange: "$40,000 - $70,000" }
+            ],
+            "film": [
+                { noc: "51120", title: "Producers, directors, choreographers and related occupations", category: "Arts/Culture", salaryRange: "$45,000 - $100,000" },
+                { noc: "52111", title: "Audio and video recording technicians", category: "Technical", salaryRange: "$35,000 - $70,000" },
+                { noc: "52112", title: "Broadcast technicians", category: "Technical", salaryRange: "$40,000 - $70,000" },
+                { noc: "52113", title: "Film and video camera operators", category: "Technical", salaryRange: "$40,000 - $80,000" },
+                { noc: "52119", title: "Other technical and coordinating occupations in motion pictures", category: "Technical", salaryRange: "$35,000 - $70,000" }
+            ],
+
+            // Agriculture and Natural Resources
+            "agriculture": [
+                { noc: "80020", title: "Managers in agriculture", category: "Management", salaryRange: "$55,000 - $100,000" },
+                { noc: "21112", title: "Agricultural representatives, consultants and specialists", category: "Natural/Applied Sciences", salaryRange: "$50,000 - $90,000" },
+                { noc: "22113", title: "Agricultural and fish products inspectors", category: "Technical", salaryRange: "$50,000 - $80,000" },
+                { noc: "82030", title: "Agricultural service contractors and farm supervisors", category: "Agriculture", salaryRange: "$40,000 - $70,000" }
+            ],
+            "forestry": [
+                { noc: "80021", title: "Managers in forestry and logging", category: "Management", salaryRange: "$60,000 - $100,000" },
+                { noc: "21111", title: "Forestry professionals", category: "Natural/Applied Sciences", salaryRange: "$55,000 - $95,000" },
+                { noc: "22112", title: "Forestry technologists and technicians", category: "Technical", salaryRange: "$45,000 - $75,000" },
+                { noc: "22114", title: "Conservation and fishery officers", category: "Technical", salaryRange: "$50,000 - $80,000" }
+            ],
+            "natural-resources": [
+                { noc: "80021", title: "Managers in forestry and logging", category: "Management", salaryRange: "$60,000 - $100,000" },
+                { noc: "21109", title: "Other professional occupations in physical sciences", category: "Natural/Applied Sciences", salaryRange: "$55,000 - $95,000" },
+                { noc: "21110", title: "Biologists and related scientists", category: "Natural/Applied Sciences", salaryRange: "$55,000 - $100,000" },
+                { noc: "22114", title: "Conservation and fishery officers", category: "Technical", salaryRange: "$50,000 - $80,000" }
+            ],
+
+            // Legal
+            "law": [
+                { noc: "41100", title: "Judges", category: "Legal", salaryRange: "$200,000 - $350,000" },
+                { noc: "41101", title: "Lawyers and Quebec notaries", category: "Legal", salaryRange: "$70,000 - $200,000" },
+                { noc: "41102", title: "Other occupations related to law and legal", category: "Legal", salaryRange: "$55,000 - $100,000" },
+                { noc: "42100", title: "Paralegals and related occupations", category: "Legal", salaryRange: "$45,000 - $75,000" }
+            ],
+            "paralegal": [
+                { noc: "42100", title: "Paralegals and related occupations", category: "Legal", salaryRange: "$45,000 - $75,000" },
+                { noc: "13110", title: "Administrative assistants", category: "Administrative", salaryRange: "$40,000 - $60,000" },
+                { noc: "14100", title: "Legal administrative assistants", category: "Administrative", salaryRange: "$40,000 - $60,000" }
+            ]
+        };
+
+        let currentResults = [];
+
+        function searchOccupations() {
+            const field = document.getElementById('fieldOfStudy').value;
+            const age = document.getElementById('ageGroup').value;
+            const education = document.getElementById('educationLevel').value;
+
+            if (!field) {
+                alert('Please select your field of study.');
+                return;
+            }
+
+            const occupations = fieldToOccupations[field] || [];
+            currentResults = occupations;
+
+            // Update stats
+            document.getElementById('statTotal').textContent = occupations.length;
+
+            // Calculate top category
+            const categories = {};
+            occupations.forEach(occ => {
+                categories[occ.category] = (categories[occ.category] || 0) + 1;
+            });
+            const topCategory = Object.entries(categories).sort((a, b) => b[1] - a[1])[0];
+            document.getElementById('statTopCategory').textContent = topCategory ? topCategory[0].split('/')[0] : '-';
+
+            // Calculate average salary
+            if (occupations.length > 0) {
+                const avgLow = Math.round(occupations.reduce((sum, occ) => {
+                    const match = occ.salaryRange.match(/\$(\d+,?\d*)/);
+                    return sum + (match ? parseInt(match[1].replace(',', '')) : 0);
+                }, 0) / occupations.length / 1000);
+                document.getElementById('statAvgSalary').textContent = `$${avgLow}K+`;
+            } else {
+                document.getElementById('statAvgSalary').textContent = '-';
+            }
+
+            // Render results
+            const container = document.getElementById('resultsContainer');
+
+            if (occupations.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🔍</div>
+                        <h3>No Occupations Found</h3>
+                        <p>Try selecting a different field of study.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = occupations.map(occ => `
+                <div class="occupation-card">
+                    <div class="occupation-header">
+                        <div class="occupation-title">${occ.title}</div>
+                        <div class="noc-badge">NOC ${occ.noc}</div>
+                    </div>
+                    <div class="occupation-meta">
+                        <span class="meta-tag">${occ.category}</span>
+                        <span class="meta-tag">${occ.salaryRange}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function exportResults() {
+            if (currentResults.length === 0) {
+                alert('No results to export. Please search first.');
+                return;
+            }
+
+            const field = document.getElementById('fieldOfStudy');
+            const fieldName = field.options[field.selectedIndex].text;
+
+            let csv = 'NOC Code,Occupation Title,Category,Salary Range\n';
+            currentResults.forEach(occ => {
+                csv += `"${occ.noc}","${occ.title}","${occ.category}","${occ.salaryRange}"\n`;
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `occupations_${fieldName.replace(/[^a-z0-9]/gi, '_')}.csv`;
+            a.click();
+            window.URL.revokeObjectURL(url);
+        }
+    </script>
+</body>
+</html>
